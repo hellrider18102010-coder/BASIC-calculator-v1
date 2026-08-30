@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX Planner — Study OS</title>
+<style>
+:root{
+  --bg:#000; --panel:#090909; --panel2:#0f0f0f; --line:#252525;
+  --text:#f4f4f4; --muted:#8b8b8b; --accent:#ff2b2b; --green:#7cff9a;
+  --yellow:#ffd75a; --radius:18px;
+}
+*{box-sizing:border-box} body{margin:0;background:#000;color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+aside{border-right:1px solid var(--line);padding:28px 18px;position:sticky;top:0;height:100vh}
+.logo{font-weight:900;letter-spacing:5px;font-size:20px}.sub{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:6px}
+nav{margin-top:45px;display:grid;gap:8px} nav button{background:none;border:0;text-align:left;padding:13px 14px;border-radius:12px;color:#aaa}
+nav button.active,nav button:hover{background:#111;color:#fff}
+.dot{display:inline-block;width:8px;height:8px;border:1px solid #777;border-radius:50%;margin-right:12px}
+.active .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px #ff2b2b}
+.profile{position:absolute;bottom:24px;color:#aaa;font-size:12px}
+main{padding:34px;max-width:1500px;width:100%}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+h1{font-size:38px;margin:0 0 5px;letter-spacing:-1px}.date{color:var(--muted);font-size:13px}
+.status{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:11px;letter-spacing:1px}
+.status b{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:25px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.kpi{grid-column:span 3}.wide{grid-column:span 8}.side{grid-column:span 4}.full{grid-column:1/-1}
+.label{color:var(--muted);font-size:10px;letter-spacing:2px;text-transform:uppercase}.big{font-size:34px;font-weight:800;margin-top:10px}
+.progress{height:5px;background:#1b1b1b;border-radius:5px;margin-top:14px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-title h2{font-size:15px;margin:0}
+.smallbtn,.primary{border:1px solid var(--line);background:#111;border-radius:10px;padding:9px 12px;font-size:11px}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.tasks{display:grid;gap:8px}.task{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #181818;border-radius:12px;background:#070707}
+.check{width:18px;height:18px;border:1px solid #555;border-radius:50%;flex:none}.task.done .check{background:var(--green);border-color:var(--green)}.task.done .tasktext{text-decoration:line-through;color:#666}
+.tasktext{flex:1}.tag{font-size:9px;padding:5px 7px;border:1px solid #333;border-radius:999px;color:#aaa}.priority{color:var(--accent);font-size:9px}
+.subjects{display:grid;gap:10px}.subject{display:grid;grid-template-columns:95px 1fr 40px;align-items:center;gap:10px;font-size:11px}.bar{height:6px;background:#1a1a1a;border-radius:10px}.bar i{display:block;height:100%;background:#eee;border-radius:10px}
+.timer{text-align:center}.time{font-family:monospace;font-size:54px;letter-spacing:3px;margin:12px 0}.timer small{color:var(--muted)}.controls{display:flex;justify-content:center;gap:8px}
+.streak{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}.day{width:15px;height:15px;background:#151515;border-radius:3px}.day.hot{background:var(--accent)}.day.warm{background:#662020}
+.quote{font-size:18px;line-height:1.5}.mono{font-family:monospace;color:#aaa}
+.overlay{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:20px}.modal{width:min(520px,100%);background:#090909;border:1px solid #292929;border-radius:18px;padding:22px}.modal.open{display:block}
+input,select,textarea{width:100%;background:#050505;border:1px solid #292929;border-radius:10px;padding:12px;margin:7px 0 14px;outline:none}textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{color:#666;padding:15px 0;font-size:12px}
+.toast{position:fixed;right:20px;bottom:20px;background:#fff;color:#000;padding:12px 15px;border-radius:10px;display:none;font-size:12px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;margin-top:20px}.profile{display:none}main{padding:20px}.kpi,.wide,.side{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">APEX</div><div class="sub">STUDY OPERATING SYSTEM</div>
+  <nav>
+    <button class="active" data-view="dashboard"><span class="dot"></span>Dashboard</button>
+    <button data-view="tasks"><span class="dot"></span>Mission Board</button>
+    <button data-view="subjects"><span class="dot"></span>Subjects</button>
+    <button data-view="focus"><span class="dot"></span>Focus Mode</button>
+    <button data-view="analytics"><span class="dot"></span>Analytics</button>
+  </nav>
+  <div class="profile">11th PCM • APEX v1.0</div>
+</aside>
+
+<main>
+  <div class="top">
+    <div><h1 id="greeting">Good evening.</h1><div class="date" id="date"></div></div>
+    <div class="status">SYSTEM <b>● ONLINE</b></div>
+  </div>
+
+  <section id="dashboard" class="view">
+    <div class="grid">
+      <div class="card kpi"><div class="label">Today's completion</div><div class="big" id="completion">0%</div><div class="progress"><i id="completionBar" style="width:0%"></i></div></div>
+      <div class="card kpi"><div class="label">Focus today</div><div class="big" id="focusToday">0m</div><div class="date">Target: 120m</div></div>
+      <div class="card kpi"><div class="label">Current streak</div><div class="big" id="streak">0d</div><div class="date">Consistency > intensity</div></div>
+      <div class="card kpi"><div class="label">Priority missions</div><div class="big" id="priorityCount">0</div><div class="date">High priority tasks</div></div>
+
+      <div class="card wide">
+        <div class="section-title"><h2>MISSION BOARD / TODAY</h2><button class="primary" onclick="openTask()">+ Add mission</button></div>
+        <div id="taskList" class="tasks"></div>
+      </div>
+
+      <div class="card side timer">
+        <div class="label">APEX FOCUS CORE</div>
+        <div class="time" id="timer">25:00</div><small id="timerMode">DEEP WORK / 25 MIN</small>
+        <div class="controls" style="margin-top:15px"><button class="primary" id="timerBtn" onclick="toggleTimer()">START</button><button class="smallbtn" onclick="resetTimer()">RESET</button></div>
+      </div>
+
+      <div class="card side">
+        <div class="section-title"><h2>SUBJECT RADAR</h2><button class="smallbtn" onclick="showView('subjects')">Open</button></div>
+        <div id="subjectMini" class="subjects"></div>
+      </div>
+
+      <div class="card wide">
+        <div class="label">APEX PRINCIPLE</div>
+        <div class="quote">“Don't study longer. Study with a system.”</div>
+        <div class="mono" style="margin-top:15px;font-size:11px">FOCUS → EXECUTE → REVIEW → LEVEL UP</div>
+      </div>
+
+      <div class="card full">
+        <div class="section-title"><h2>CONSISTENCY MATRIX</h2><span class="date">LAST 28 DAYS</span></div>
+        <div id="matrix" class="streak"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tasks" class="view" style="display:none"><div class="card" style="margin-top:25px"><div class="section-title"><h2>MISSION BOARD</h2><button class="primary" onclick="openTask()">+ Add mission</button></div><div id="allTasks" class="tasks"></div></div></section>
+  <section id="subjects" class="view" style="display:none"><div class="card" style="margin-top:25px"><div class="section-title"><h2>SUBJECT RADAR</h2><button class="smallbtn" onclick="resetSubjects()">Reset</button></div><div id="subjectFull" class="subjects"></div></div></section>
+  <section id="focus" class="view" style="display:none"><div class="card timer" style="margin-top:25px;max-width:650px"><div class="label">FOCUS MODE</div><div class="time" id="timerBig">25:00</div><p class="date">Phone away. One objective. One session.</p><div class="controls"><button class="primary" onclick="toggleTimer()">START / PAUSE</button><button class="smallbtn" onclick="setTimer(50)">50 MIN</button><button class="smallbtn" onclick="setTimer(25)">25 MIN</button></div></div></section>
+  <section id="analytics" class="view" style="display:none"><div class="grid" style="margin-top:25px"><div class="card wide"><div class="label">WEEKLY OUTPUT</div><div class="big" id="weeklyFocus">0m</div><p class="date">Tracked focus minutes. Your only competition is yesterday.</p></div><div class="card side"><div class="label">MISSIONS CLEARED</div><div class="big" id="cleared">0</div></div><div class="card full"><div class="label">SMART REVIEW</div><p id="review" class="date" style="line-height:1.8">Complete a few missions and focus sessions. APEX will turn your activity into a simple review.</p></div></div></section>
+</main>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal">
+  <div class="section-title"><h2>NEW MISSION</h2><button class="smallbtn" onclick="closeTask()">✕</button></div>
+  <label class="label">Task</label><input id="taskName" placeholder="e.g. Physics — Kinematics numericals">
+  <div class="row"><div><label class="label">Subject</label><select id="taskSubject"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Other</option></select></div>
+  <div><label class="label">Priority</label><select id="taskPriority"><option>Normal</option><option>High</option></select></div></div>
+  <label class="label">Estimated minutes</label><input id="taskMinutes" type="number" value="45" min="5">
+  <button class="primary" style="width:100%" onclick="addTask()">DEPLOY MISSION</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='apex_planner_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{
+ tasks:[
+  {id:1,name:'Physics — revise Kinematics',subject:'Physics',priority:'High',minutes:45,done:false},
+  {id:2,name:'Chemistry — Mole Concept practice',subject:'Chemistry',priority:'Normal',minutes:40,done:false},
+  {id:3,name:'Maths — solve 10 problems',subject:'Maths',priority:'High',minutes:50,done:false}
+ ],
+ subjects:{Physics:38,Chemistry:52,Maths:31,Other:10},
+ focusByDay:{}, streak:0
+};
+let seconds=1500, running=false, interval=null;
+
+function save(){localStorage.setItem(KEY,JSON.stringify(data)); render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function render(){
+ document.getElementById('date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+ const done=data.tasks.filter(t=>t.done).length, total=data.tasks.length, pct=total?Math.round(done/total*100):0;
+ document.getElementById('completion').textContent=pct+'%'; document.getElementById('completionBar').style.width=pct+'%';
+ document.getElementById('focusToday').textContent=(data.focusByDay[today()]||0)+'m';
+ document.getElementById('streak').textContent=data.streak+'d';
+ document.getElementById('priorityCount').textContent=data.tasks.filter(t=>t.priority==='High'&&!t.done).length;
+ document.getElementById('taskList').innerHTML=tasksHTML(data.tasks.filter(t=>!t.done).slice(0,6));
+ document.getElementById('allTasks').innerHTML=tasksHTML(data.tasks);
+ const subjectHTML=Object.entries(data.subjects).map(([s,v])=>`<div class="subject"><span>${s}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v}%</span></div>`).join('');
+ document.getElementById('subjectMini').innerHTML=subjectHTML;
+ document.getElementById('subjectFull').innerHTML=subjectHTML;
+ const totalFocus=Object.values(data.focusByDay).reduce((a,b)=>a+b,0);
+ document.getElementById('weeklyFocus').textContent=totalFocus+'m';
+ document.getElementById('cleared').textContent=done;
+ document.getElementById('review').textContent=pct>=80?'Excellent execution. Protect your routine and increase difficulty gradually.':pct>=50?'Good momentum. Clear the high-priority missions before adding more.':'Start small: clear one high-priority mission, then do one 25-minute focus session.';
+ let matrix=''; for(let i=27;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.toISOString().slice(0,10),m=data.focusByDay[k]||0;matrix+=`<span class="day ${m>=50?'hot':m>0?'warm':''}" title="${k}: ${m}m"></span>`}
+ document.getElementById('matrix').innerHTML=matrix;
+}
+function tasksHTML(tasks){return tasks.length?tasks.map(t=>`<div class="task ${t.done?'done':''}" onclick="toggleTask(${t.id})"><span class="check"></span><span class="tasktext"><b>${escapeHTML(t.name)}</b><br><span class="date">${t.subject} • ${t.minutes} min</span></span>${t.priority==='High'?'<span class="priority">HIGH</span>':''}<span class="tag">${t.done?'DONE':'MISSION'}</span></div>`).join(''):'<div class="empty">No missions here. Deploy one when you are ready.</div>'}
+function escapeHTML(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t){t.done=!t.done;if(t.done)data.streak=Math.max(data.streak,1);save();toast(t.done?'Mission cleared.':'Mission reopened.')}}
+function openTask(){document.getElementById('overlay').style.display='grid';document.getElementById('taskName').focus()}
+function closeTask(){document.getElementById('overlay').style.display='none'}
+function addTask(){let name=document.getElementById('taskName').value.trim();if(!name)return toast('Enter a mission first.');data.tasks.push({id:Date.now(),name,subject:taskSubject.value,priority:taskPriority.value,minutes:+taskMinutes.value||25,done:false});document.getElementById('taskName').value='';closeTask();save();toast('Mission deployed.')}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.style.display=v.id===id?'block':'none');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function setTimer(min){running=false;clearInterval(interval);seconds=min*60;updateTimer();document.getElementById('timerBtn').textContent='START'}
+function toggleTimer(){running=!running;document.getElementById('timerBtn').textContent=running?'PAUSE':'START';clearInterval(interval);if(running)interval=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(interval);running=false;data.focusByDay[today()]=(data.focusByDay[today()]||0)+25;save();toast('Focus session complete. +25 minutes.');setTimer(25)}},1000)}
+function resetTimer(){setTimer(25)}
+function updateTimer(){let m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');document.getElementById('timer').textContent=`${m}:${s}`;document.getElementById('timerBig').textContent=`${m}:${s}`}
+function resetSubjects(){data.subjects={Physics:0,Chemistry:0,Maths:0,Other:0};save();toast('Subject radar reset.')}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+let h=new Date().getHours();document.getElementById('greeting').textContent=h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.';
+render();updateTimer();
+</script>
+</body>
+</html>
